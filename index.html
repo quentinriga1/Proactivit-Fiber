@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning Proactivité Fibre | Rocourt</title>
+<style>
+:root{--p:#5C2D91;--p2:#7B3FC4;--acc:#00B5E2;--ok:#1FA971;--bg:#F4F1F9;--card:#fff;--txt:#1E1530;--mut:#6B6380;--line:#E4DEEE}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+header{background:linear-gradient(120deg,var(--p),var(--p2));color:#fff;padding:18px 16px 70px}
+.wrap{max-width:1150px;margin:auto}
+h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+select,button,input{font:inherit;border-radius:10px;border:1px solid var(--line);padding:8px 12px}
+header select{border:none}
+button{cursor:pointer;background:var(--p);color:#fff;border:none}
+button.ghost{background:rgba(255,255,255,.18);color:#fff}
+button.sec{background:#fff;color:var(--p);border:1px solid var(--line)}
+button.danger{background:#C62E4A}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-52px}
+.kpi{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 4px 14px rgba(92,45,145,.12)}
+.kpi b{display:block;font-size:1.7rem;color:var(--p)}
+.kpi span{color:var(--mut);font-size:.85rem}
+.prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .5s}
+.tabs{display:flex;gap:8px;margin:20px 0 10px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--p);border:1px solid var(--line)}
+.tabs button.on{background:var(--p);color:#fff}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:16px}
+.card h3{margin:0 0 10px;color:var(--p)}
+.day{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.day.off{opacity:.55;background:#F7F4FB}
+.day.sat .w{color:var(--p2);font-weight:600}
+.day.done{background:#EAF8F1}
+.day.today{outline:2px solid var(--acc);border-radius:8px}
+.d{width:92px;font-weight:600}
+.w{width:80px;color:var(--mut);text-transform:capitalize}
+.v{flex:1;font-weight:600;min-width:0}
+.v select{padding:4px 8px;max-width:100%}
+.st{font-size:.75rem;color:var(--ok);font-weight:400}
+.hol{font-size:.8rem;color:#A0457A;font-weight:600}
+.mig{width:74px;padding:5px 6px;text-align:center}
+.mig:disabled,input[type=checkbox]:disabled{cursor:not-allowed;opacity:.5}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ok);cursor:pointer}
+.lbl{font-size:.7rem;color:var(--mut);display:block;text-align:center}
+.mhead{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:.8rem}
+td.n,th.n{text-align:right}
+.hbar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.88rem}
+.hbar span:first-child{width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .track{flex:1;height:18px;background:var(--line);border-radius:6px;overflow:hidden}
+.hbar .track i{display:block;height:100%;background:linear-gradient(90deg,var(--p2),var(--acc))}
+.hbar b{width:44px;text-align:right}
+.banner{background:#FFF4D6;color:#7A5A00;padding:8px 12px;border-radius:10px;margin-top:12px;font-size:.85rem}
+.banner.ok{background:#E3F7EE;color:#11724A}
+.team-row{display:flex;gap:8px;margin-bottom:8px}
+.team-row input{flex:1;min-width:0}
+.log{font-size:.8rem;color:var(--mut);max-height:260px;overflow:auto}
+.log div{padding:4px 0;border-bottom:1px dashed var(--line)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--txt);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+.mut{color:var(--mut);font-size:.85rem}
+.tblwrap{overflow-x:auto}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.w{display:none}.d{width:78px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Planning Proactivité Fibre</h1>
+  <p>Proximus Rocourt · Calls du lundi au samedi, hors dimanches et jours fériés belges</p>
+  <div class="bar">
+    <label for="qSel">Trimestre :</label><select id="qSel"></select>
+    <label for="me">Je suis :</label><select id="me"></select>
+    <button class="ghost" id="mgrBtn" type="button">Mode manager</button>
+    <button class="ghost" id="exportBtn" type="button">Export CSV</button>
+  </div>
+  <div id="syncInfo" class="banner"></div>
+</div></header>
+<div class="wrap" style="padding:0 16px 30px">
+  <div class="kpis">
+    <div class="kpi"><b id="kPlan">0</b><span>Journées planifiées</span></div>
+    <div class="kpi"><b id="kDone">0</b><span>Journées réalisées</span></div>
+    <div class="kpi"><b id="kRate">0%</b><span>Taux de réalisation</span><div class="prog"><i id="kBar"></i></div></div>
+    <div class="kpi"><b id="kMig">0</b><span>Migrations validées</span></div>
+    <div class="kpi"><b id="kAvg">0</b><span>Migrations / journée réalisée</span></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="view"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* CONFIG : Firebase (apiKey vide = mode local) + code manager */
+const FIREBASE_CONFIG = { apiKey:"", authDomain:"", projectId:"", storageBucket:"", messagingSenderId:"", appId:"" };
+const MANAGER_PIN = "2027";
+const MANAGER_NAME = "Quentin";
+const DEFAULT_TEAM = ["Andrea","Jeremy","Lorenzo","Mathieu","Nikita","Pascale","Sefora","Yasmine","Yassin"];
+const FIRST = {y:2026,q:4}, LAST = {y:2030,q:4};
+
+const $=id=>document.getElementById(id);
+const MONTH_FR=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+let team=[...DEFAULT_TEAM], days={}, manager=false, tab="m0", db=null;
+
+/* Dates & jours fériés belges */
+function iso(d){return d.toISOString().slice(0,10)}
+function utc(y,m,d){return new Date(Date.UTC(y,m,d))}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return utc(y,mo-1,da)}
+const holCache={};
+function holidays(y){
+  if(holCache[y])return holCache[y];
+  const e=easter(y),add=n=>iso(new Date(e.getTime()+n*864e5));
+  const h={};
+  h[y+"-01-01"]="Nouvel An";h[add(1)]="Lundi de Pâques";h[y+"-05-01"]="Fête du Travail";
+  h[add(39)]="Ascension";h[add(50)]="Lundi de Pentecôte";h[y+"-07-21"]="Fête nationale";
+  h[y+"-08-15"]="Assomption";h[y+"-11-01"]="Toussaint";h[y+"-11-11"]="Armistice";h[y+"-12-25"]="Noël";
+  return holCache[y]=h;
+}
+function quarters(){const r=[];for(let y=FIRST.y;y<=LAST.y;y++)for(let q=1;q<=4;q++){if(y===FIRST.y&&q<FIRST.q)continue;if(y===LAST.y&&q>LAST.q)continue;r.push(y+"-Q"+q)}return r}
+function defaultQuarter(){const n=new Date(),k=n.getFullYear()+"-Q"+(Math.floor(n.getMonth()/3)+1);const qs=quarters();return qs.includes(k)?k:qs[0]}
+let curQ = defaultQuarter();
+function qMonths(qk){const[y,q]=qk.split("-Q").map(Number);return[0,1,2].map(i=>({y,m:(q-1)*3+i}))}
+function monthDays(y,m){
+  const out=[],hol=holidays(y);
+  for(let d=1;d<=31;d++){const dt=utc(y,m,d);if(dt.getUTCMonth()!==m)break;if(dt.getUTCDay()===0)continue;const k=iso(dt);out.push({k,dow:dt.getUTCDay(),hol:hol[k]||""})}
+  return out;
+}
+function qDays(qk){return qMonths(qk).flatMap(({y,m})=>monthDays(y,m))}
+function fmt(k){const[y,m,d]=k.split("-");return d+"/"+m+"/"+y}
+function wd(k){return new Date(k+"T12:00:00Z").toLocaleDateString("fr-BE",{weekday:"long",timeZone:"UTC"})}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function get(k){return days[k]||{seller:"",done:false,mig:0,by:"",at:"",ts:0}}
+
+/* Stockage */
+const useFb=!!FIREBASE_CONFIG.apiKey&&typeof firebase!=="undefined";
+function initStore(){
+  if(useFb){
+    firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+    db.collection("fibreDays").onSnapshot(s=>{s.docChanges().forEach(c=>{if(c.type==="removed")delete days[c.doc.id];else days[c.doc.id]=c.doc.data()});render()});
+    db.collection("fibreConfig").doc("team").onSnapshot(d=>{if(d.exists&&Array.isArray(d.data().list))team=d.data().list;else db.collection("fibreConfig").doc("team").set({list:DEFAULT_TEAM});fillMe();render()});
+    info("Synchronisé en temps réel — les modifications sont visibles par toute l'équipe.",true);
+  }else{
+    try{days=JSON.parse(localStorage.getItem("fibreDays")||"{}");team=JSON.parse(localStorage.getItem("fibreTeam")||"null")||[...DEFAULT_TEAM]}catch(e){days={};team=[...DEFAULT_TEAM]}
+    info("Mode local : données enregistrées uniquement sur cet appareil. Ajoutez la configuration Firebase pour partager avec l'équipe.");
+    fillMe();render();
+  }
+}
+function saveDay(k){if(useFb)db.collection("fibreDays").doc(k).set(days[k]);else{localStorage.setItem("fibreDays",JSON.stringify(days));render()}}
+function saveTeam(){if(useFb)db.collection("fibreConfig").doc("team").set({list:team});else{localStorage.setItem("fibreTeam",JSON.stringify(team));fillMe();render()}}
+function info(t,ok){const b=$("syncInfo");b.textContent=t;b.className="banner"+(ok?" ok":"")}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2000)}
+function stats(list){let p=0,d=0,mig=0;list.forEach(x=>{if(x.hol)return;const s=get(x.k);if(!s.seller)return;p++;if(s.done){d++;mig+=Number(s.mig)||0}});return{p,d,mig,rate:p?Math.round(d/p*100):0,avg:d?(mig/d).toFixed(1):"0"}}
+
+/* Rendu */
+function fillMe(){const all=team.concat([MANAGER_NAME]);const v=$("me").value||localStorage.getItem("fibreMe")||"";$("me").innerHTML='<option value="">— Choisir —</option>'+all.map(n=>"<option>"+esc(n)+"</option>").join("");$("me").value=all.includes(v)?v:""}
+function render(){
+  const all=qDays(curQ),t=stats(all),months=qMonths(curQ);
+  $("kPlan").textContent=t.p;$("kDone").textContent=t.d;$("kRate").textContent=t.rate+"%";$("kBar").style.width=t.rate+"%";$("kMig").textContent=t.mig;$("kAvg").textContent=t.avg;
+  const tabs=months.map((x,i)=>["m"+i,MONTH_FR[x.m]+" "+x.y]).concat([["mine","Mes journées"],["dash","Tableau de bord"]]);
+  if(manager)tabs.push(["team","Équipe"]);
+  if(tab==="team"&&!manager)tab="m0";
+  $("tabs").innerHTML=tabs.map(([id,l])=>`<button type="button" data-t="${id}" class="${id===tab?"on":""}">${l}</button>`).join("");
+  if(tab==="dash")return renderDash(all,months);
+  if(tab==="team")return renderTeam();
+  const me=$("me").value;
+  let list,title;
+  if(tab==="mine"){list=all.filter(x=>!x.hol&&get(x.k).seller===me);title="Mes journées — "+(esc(me)||"choisissez votre prénom")+" ("+curQ.replace("-"," ")+")"}
+  else{const x=months[+tab.slice(1)];list=monthDays(x.y,x.m);title=MONTH_FR[x.m]+" "+x.y}
+  const s=stats(list),today=iso(new Date());
+  const tools=manager&&tab!=="mine"?'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="autoBtn">Répartir automatiquement ce mois</button><button type="button" class="sec" id="clearBtn">Vider les attributions non réalisées</button></div>':"";
+  const rows=list.length?list.map(x=>{
+    const d=get(x.k),can=!x.hol&&!!d.seller&&(manager||d.seller===me);
+    const who=x.hol?`<span class="hol">Férié · ${x.hol}</span>`:manager?`<select data-edit="${x.k}"><option value="">—</option>${team.map(n=>`<option ${n===d.seller?"selected":""}>${esc(n)}</option>`).join("")}${d.seller&&!team.includes(d.seller)?`<option selected>${esc(d.seller)}</option>`:""}</select>`:(esc(d.seller)||'<span class="mut">Non attribué</span>');
+    return `<div class="day ${x.hol?"off":""} ${x.dow===6?"sat":""} ${d.done?"done":""} ${x.k===today?"today":""}">
+      <span class="d">${fmt(x.k)}</span><span class="w">${wd(x.k)}</span>
+      <span class="v">${who}${d.done&&!x.hol?`<div class="st">Réalisée · validée par ${esc(d.by)} le ${esc(d.at)}</div>`:""}</span>
+      ${x.hol||!d.seller?"":`<div><span class="lbl">Migrations</span><input class="mig" type="number" min="0" max="999" inputmode="numeric" data-mig="${x.k}" value="${d.mig||0}" ${can?"":"disabled"}></div>
+      <div><span class="lbl">Fait</span><input type="checkbox" data-k="${x.k}" ${d.done?"checked":""} ${can?"":"disabled"}></div>`}
+    </div>`}).join(""):`<p class="mut">${tab==="mine"?"Aucune journée attribuée (ou prénom non sélectionné).":"Aucun jour ouvrable."}</p>`;
+  $("view").innerHTML=`<div class="card"><div class="mhead"><b>${title}</b> — ${s.d}/${s.p} réalisées (${s.rate}%) · ${s.mig} migrations<div class="prog"><i style="width:${s.rate}%"></i></div>${tools}</div>${rows}</div>`;
+}
+function bars(items){const max=Math.max(1,...items.map(i=>i[1]));return items.map(([l,v])=>`<div class="hbar"><span>${esc(l)}</span><div class="track"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join("")}
+function renderDash(all,months){
+  const names=[...new Set(team.concat(all.map(x=>get(x.k).seller).filter(Boolean)))];
+  const per=names.map(n=>[n,stats(all.filter(x=>get(x.k).seller===n))]);
+  const pm=months.map(x=>[MONTH_FR[x.m],stats(monthDays(x.y,x.m))]);
+  const tot=stats(all),free=all.filter(x=>!x.hol&&!get(x.k).seller).length,hols=all.filter(x=>x.hol);
+  const log=all.map(x=>[x.k,get(x.k)]).filter(([,s])=>s.done).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)).slice(0,40);
+  $("view").innerHTML=`<div class="grid"><div>
+    <div class="card"><h3>Résultats par vendeur — ${curQ.replace("-"," ")}</h3><div class="tblwrap">
+      <table><tr><th>Vendeur</th><th class="n">Planifiées</th><th class="n">Réalisées</th><th class="n">Taux</th><th class="n">Migrations</th><th class="n">Moy./jour</th></tr>
+      ${per.map(([n,s])=>`<tr><td>${esc(n)}</td><td class="n">${s.p}</td><td class="n">${s.d}</td><td class="n">${s.rate}%</td><td class="n"><b>${s.mig}</b></td><td class="n">${s.avg}</td></tr>`).join("")}
+      <tr><td><b>Total</b></td><td class="n"><b>${tot.p}</b></td><td class="n"><b>${tot.d}</b></td><td class="n"><b>${tot.rate}%</b></td><td class="n"><b>${tot.mig}</b></td><td class="n"><b>${tot.avg}</b></td></tr></table></div></div>
+    <div class="card"><h3>Migrations par vendeur</h3>${bars(per.map(([n,s])=>[n,s.mig]).sort((a,b)=>b[1]-a[1]))}</div>
+  </div><div>
+    <div class="card"><h3>Par mois</h3>${pm.map(([l,s])=>`<div style="margin-bottom:10px"><b>${l}</b> — ${s.d}/${s.p} journées · ${s.mig} migrations<div class="prog"><i style="width:${s.rate}%"></i></div></div>`).join("")}
+      <p class="mut">${free} jour(s) ouvrable(s) non attribué(s) · ${hols.length} férié(s)${hols.length?" : "+hols.map(h=>fmt(h.k)+" ("+h.hol+")").join(", "):""}</p></div>
+    <div class="card"><h3>Dernières validations</h3><div class="log">${log.length?log.map(([k,s])=>`<div>${fmt(k)} · ${esc(s.seller)} — ${s.mig||0} migration(s), validée par <b>${esc(s.by)}</b> le ${esc(s.at)}</div>`).join(""):"Aucune validation pour l'instant."}</div></div>
+  </div></div>`;
+}
+function renderTeam(){
+  $("view").innerHTML=`<div class="card" style="max-width:520px"><h3>Gérer l'équipe</h3>
+    <p class="mut">Renommer un vendeur met à jour ses journées déjà attribuées. Retirer un vendeur conserve son historique.</p>
+    ${team.map((n,i)=>`<div class="team-row"><input data-ren="${i}" value="${esc(n)}"><button type="button" class="danger" data-del="${i}">Retirer</button></div>`).join("")}
+    <div class="team-row"><input id="newName" placeholder="Nouveau prénom"><button type="button" id="addBtn">Ajouter</button></div>
+    <button type="button" class="sec" id="resetTeam">Rétablir l'équipe par défaut</button></div>`;
+}
+
+/* Actions */
+function autoAssign(){
+  const x=qMonths(curQ)[+tab.slice(1)];if(!x||!team.length)return;
+  const list=monthDays(x.y,x.m).filter(d=>!d.hol);
+  const count={};team.forEach(n=>count[n]=0);
+  qDays(curQ).forEach(d=>{const s=get(d.k).seller;if(s in count)count[s]++});
+  let last="";
+  list.forEach(d=>{const cur=get(d.k);if(cur.seller){last=cur.seller;return}
+    const pick=[...team].sort((a,b)=>count[a]-count[b]||Math.random()-.5).find(n=>n!==last)||team[0];
+    count[pick]++;last=pick;days[d.k]={...cur,seller:pick,done:false,mig:0,by:"",at:"",ts:0};saveDay(d.k)});
+  toast("Répartition équitable appliquée");render();
+}
+$("qSel").innerHTML=quarters().map(q=>`<option value="${q}">${q.replace("-"," ")}</option>`).join("");
+$("qSel").value=curQ;
+$("qSel").addEventListener("change",e=>{curQ=e.target.value;if(/^m\d$/.test(tab))tab="m0";render()});
+$("me").addEventListener("change",e=>{localStorage.setItem("fibreMe",e.target.value);render()});
+$("tabs").addEventListener("click",e=>{const t=e.target.dataset.t;if(t){tab=t;render()}});
+$("view").addEventListener("change",e=>{
+  const t=e.target,me=$("me").value;
+  if(t.dataset.k){const k=t.dataset.k;
+    if(!me){toast("Choisissez d'abord votre prénom");t.checked=!t.checked;return}
+    const now=new Date(),done=t.checked,migEl=document.querySelector(`[data-mig="${k}"]`);
+    days[k]={...get(k),done,mig:Math.max(0,parseInt(migEl&&migEl.value)||0),by:done?me:"",at:done?now.toLocaleString("fr-BE",{dateStyle:"short",timeStyle:"short"}):"",ts:done?now.getTime():0};
+    saveDay(k);toast(done?"Journée validée":"Validation retirée");}
+  if(t.dataset.mig){const k=t.dataset.mig,v=Math.min(999,Math.max(0,parseInt(t.value)||0));t.value=v;days[k]={...get(k),mig:v};saveDay(k);toast("Migrations enregistrées")}
+  if(t.dataset.edit){const k=t.dataset.edit;days[k]={...get(k),seller:t.value,done:false,mig:0,by:"",at:"",ts:0};saveDay(k);toast("Planning mis à jour")}
+  if(t.dataset.ren!==undefined){const i=+t.dataset.ren,old=team[i],nw=t.value.trim();
+    if(!nw||(team.includes(nw)&&nw!==old)){toast("Prénom vide ou déjà utilisé");t.value=old;return}
+    team[i]=nw;Object.keys(days).forEach(k=>{if(days[k].seller===old){days[k]={...days[k],seller:nw};saveDay(k)}});saveTeam();toast("Vendeur renommé")}
+});
+$("view").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.id==="autoBtn")autoAssign();
+  if(t.id==="clearBtn"){const x=qMonths(curQ)[+tab.slice(1)];if(!confirm("Retirer toutes les attributions non réalisées de ce mois ?"))return;monthDays(x.y,x.m).forEach(d=>{const s=get(d.k);if(s.seller&&!s.done){days[d.k]={...s,seller:"",mig:0};saveDay(d.k)}});toast("Attributions retirées");render()}
+  if(t.dataset.del!==undefined){const i=+t.dataset.del;if(confirm("Retirer "+team[i]+" de l'équipe ?")){team.splice(i,1);saveTeam();render()}}
+  if(t.id==="addBtn"){const n=$("newName").value.trim();if(!n||team.includes(n)){toast("Prénom vide ou déjà présent");return}team.push(n);saveTeam();toast("Vendeur ajouté");render()}
+  if(t.id==="resetTeam"&&confirm("Rétablir l'équipe par défaut ?")){team=[...DEFAULT_TEAM];saveTeam();render()}
+});
+$("mgrBtn").addEventListener("click",()=>{
+  if(manager){manager=false;$("mgrBtn").textContent="Mode manager";render();return}
+  if(prompt("Code manager :")===MANAGER_PIN){manager=true;$("mgrBtn").textContent="Quitter mode manager";toast("Mode manager activé");render()}else toast("Code incorrect");
+});
+$("exportBtn").addEventListener("click",()=>{
+  const rows=[["Date","Jour","Férié","Vendeur","Réalisée","Migrations","Validée par","Le"]].concat(qDays(curQ).map(x=>{const s=get(x.k);return[fmt(x.k),wd(x.k),x.hol,s.seller,s.done?"Oui":"Non",s.mig||0,s.by,s.at]}));
+  const csv="\uFEFF"+rows.map(r=>r.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(";")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="fibre_"+curQ+".csv";a.click();
+});
+initStore();
+</script>
+</body>
+</html>
